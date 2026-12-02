@@ -122,7 +122,20 @@ export default function Home() {
         <div className={`${container} py-3.5 lg:py-4 flex items-center justify-between gap-gutter-md`}>
           <div className="flex items-center gap-gutter-sm">
             <div className="w-9 h-9 lg:w-10 lg:h-10 rounded-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center shrink-0">
-              <span className="icon text-[20px] lg:text-[22px]" aria-hidden="true">graphic_eq</span>
+              {/* The same mark as app/icon.svg. */}
+              <svg
+                viewBox="0 0 32 32"
+                className="w-6 h-6 lg:w-7 lg:h-7"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3.5 23Q8 -5 12.5 23Q16 5 19.5 23Q22 14 24.5 23" />
+                <circle cx="28.2" cy="21.6" r="2.4" fill="currentColor" stroke="none" />
+              </svg>
             </div>
             <div className="flex flex-col">
               <span className="font-display text-title-lg leading-none">Song Hop</span>
