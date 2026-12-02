@@ -1,0 +1,107 @@
+:root {
+  color-scheme: light dark;
+  --bg: #fafafa;
+  --fg: #111;
+  --muted: #666;
+  --border: #ddd;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111;
+    --fg: #f2f2f2;
+    --muted: #999;
+    --border: #333;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+main {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 15vh 20px 40px;
+}
+
+h1 {
+  margin: 0 0 4px;
+  font-size: 28px;
+}
+
+h2 {
+  margin: 0 0 2px;
+  font-size: 20px;
+}
+
+.hint {
+  margin: 0 0 20px;
+  color: var(--muted);
+}
+
+form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+
+input,
+button {
+  font: inherit;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  color: inherit;
+}
+
+button {
+  background: var(--fg);
+  color: var(--bg);
+  border-color: var(--fg);
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+}
+
+.error {
+  color: #d33;
+}
+
+.link {
+  display: block;
+  margin-bottom: 10px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.spotify {
+  background: #1db954;
+  color: #000;
+}
+
+.apple {
+  background: #fa2d48;
+}
+
+.youtube {
+  background: #ff0000;
+}
