@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Service = "spotify" | "apple" | "youtube";
 type Result = {
@@ -63,11 +63,19 @@ export default function Home() {
   const [problem, setProblem] = useState<Problem | null>(null);
   const [loading, setLoading] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const card = useRef<HTMLElement>(null);
   // Number of the newest search. An answer from an older search is ignored.
   const latest = useRef(0);
 
+  // On a small phone the result buttons can be below the screen.
+  useEffect(() => {
+    if (result) card.current?.scrollIntoView({ block: "nearest" });
+  }, [result]);
+
   async function convert(value: string) {
     if (!value.trim()) return;
+    // On a touch screen, close the keyboard so that it does not cover the result.
+    if (matchMedia("(pointer: coarse)").matches) input.current?.blur();
     const search = ++latest.current;
     setLoading(true);
     setProblem(null);
@@ -275,6 +283,7 @@ export default function Home() {
 
           {result && (
             <article
+              ref={card}
               className={`w-full p-gutter-md lg:p-gutter-lg rounded-xl shadow-md flex flex-col gap-gutter-md lg:gap-gutter-lg ${panel}`}
             >
               <header className="flex items-center gap-gutter-md pb-gutter-md border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60">
