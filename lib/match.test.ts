@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanYoutube, parseDuration, parseLink, pickAlbum, pickBest, type Album, type Track } from "./match.ts";
+import { albumSearch, cleanYoutube, parseDuration, parseLink, pickAlbum, pickBest, type Album, type Track } from "./match.ts";
 
 test("parseLink reads Spotify track links", () => {
   assert.deepEqual(parseLink("https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT?si=abc"), {
@@ -157,4 +157,15 @@ test("pickAlbum works when the song count is not known", () => {
   const best = pickAlbum(album, [{ title: "Abbey Road (Remastered)", artist: "The Beatles", url: "yt" }]);
   assert.equal(best?.album.url, "yt");
   assert.equal(best?.sameEdition, true);
+});
+
+test("albumSearch leaves out the edition words", () => {
+  assert.equal(albumSearch({ title: "Abbey Road (2019 Mix)", artist: "The Beatles", url: "s" }), "abbey road The Beatles");
+  assert.equal(albumSearch({ title: "Rumours - Super Deluxe", artist: "Fleetwood Mac, Someone", url: "s" }), "rumours Fleetwood Mac");
+});
+
+test("pickAlbum treats extra words that are not edition words as the same edition", () => {
+  const s: Album = { title: "Aashiqui 2 (Original Motion Picture Soundtrack)", artist: "Mithoon", url: "s" };
+  assert.equal(pickAlbum(s, [{ title: "Aashiqui 2", artist: "Mithoon", url: "ok" }])?.sameEdition, true);
+  assert.equal(pickAlbum(s, [{ title: "Aashiqui 2 (Deluxe)", artist: "Mithoon", url: "ok" }])?.sameEdition, false);
 });

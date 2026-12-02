@@ -129,6 +129,13 @@ export function pickBest(source: Track, candidates: Track[]): Track | undefined 
   return best;
 }
 
+const EDITION_WORDS = /\b(deluxe|edition|expanded|anniversary|remaster|remastered|remix|mix|version|live|mono|stereo)\b/i;
+
+// Services find more albums when the search has no edition words.
+export function albumSearch(album: Album): string {
+  return `${normalize(album.title)} ${firstArtist(album.artist)}`;
+}
+
 // Returns the same edition of the album if there is one. If not, returns another edition,
 // such as the Deluxe edition. The album name without the edition words and the artist must match.
 export function pickAlbum(source: Album, candidates: Album[]): { album: Album; sameEdition: boolean } | undefined {
@@ -139,7 +146,9 @@ export function pickAlbum(source: Album, candidates: Album[]): { album: Album; s
 
   for (const c of candidates) {
     if (normalize(c.title) !== core || !sameArtist(source.artist, c.artist)) continue;
-    const sameEdition = basic(c.title) === full;
+    // "Aashiqui 2" and "Aashiqui 2 (Original Motion Picture Soundtrack)" are the same edition.
+    const sameEdition =
+      basic(c.title) === full || (!EDITION_WORDS.test(source.title) && !EDITION_WORDS.test(c.title));
     // Services can count the songs of one album differently, so the count only decides between candidates.
     const gap =
       source.trackCount !== undefined && c.trackCount !== undefined ? Math.abs(source.trackCount - c.trackCount) : Infinity;
