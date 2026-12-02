@@ -198,7 +198,7 @@ export default function Home() {
                     setLink(pasted);
                     convert(pasted);
                   }}
-                  className={`w-full pl-9 pr-8 py-2.5 rounded-lg bg-transparent border-0 placeholder:text-light-outline dark:placeholder:text-dark-outline font-mono text-mono-sm focus:ring-2 focus:outline-none ${problem ? "focus:ring-light-error dark:focus:ring-dark-error" : "focus:ring-light-primary dark:focus:ring-dark-primary"}`}
+                  className={`w-full pl-9 pr-8 py-2.5 rounded-lg bg-transparent border-0 placeholder:text-light-outline dark:placeholder:text-dark-outline font-mono text-base lg:text-mono-sm focus:ring-2 focus:outline-none ${problem ? "focus:ring-light-error dark:focus:ring-dark-error" : "focus:ring-light-primary dark:focus:ring-dark-primary"}`}
                 />
                 {link && (
                   <button
