@@ -10,6 +10,14 @@ export type Track = {
 
 export type Kind = "song" | "album";
 
+export type Album = {
+  title: string;
+  artist: string;
+  trackCount?: number;
+  upc?: string;
+  url: string;
+};
+
 export type Link = { service: Service; kind: Kind; id: string; country?: string };
 
 // Versions of one recording can differ by a few seconds between services.
@@ -60,19 +68,21 @@ export function firstArtist(artist: string): string {
   return artist.split(/,|&| x | feat\.? | ft\.? /i)[0].trim();
 }
 
+function basic(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/&/g, "and")
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")
+    .trim();
+}
+
 function normalize(text: string): string {
-  const basic = (s: string) =>
-    s
-      .toLowerCase()
-      .normalize("NFKD")
-      .replace(/[̀-ͯ]/g, "")
-      .replace(/&/g, "and")
-      .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")
-      .trim();
   const stripped = basic(
     text
       .replace(/\(.*?\)|\[.*?\]/g, " ")
-      .replace(/\s-\s.*\b(remaster|remastered|version|edit|mix|live|mono|stereo|from)\b.*$/i, "")
+      .replace(/\s-\s.*\b(remaster|remastered|version|edit|mix|live|mono|stereo|from|deluxe|edition|expanded|anniversary)\b.*$/i, "")
       .replace(/\s(feat|ft)\.?\s.*$/i, ""),
   );
   return stripped || basic(text);
@@ -90,18 +100,22 @@ export function cleanYoutube(title: string, author: string): { title: string; ar
   return { title, artist };
 }
 
+function sameArtist(source: string, candidate: string): boolean {
+  const artist = normalize(firstArtist(source));
+  const a = normalize(candidate);
+  return a.includes(artist) || artist.includes(normalize(firstArtist(candidate)));
+}
+
 // Returns the candidate with the same title and the same artist and/or length.
 export function pickBest(source: Track, candidates: Track[]): Track | undefined {
   const title = normalize(source.title);
-  const artist = normalize(firstArtist(source.artist));
   let best: Track | undefined;
   let bestScore = 0;
 
   for (const c of candidates) {
     const t = normalize(c.title);
     if (!t || !(t === title || t.includes(title) || title.includes(t))) continue;
-    const a = normalize(c.artist);
-    const artistOk = a.includes(artist) || artist.includes(normalize(firstArtist(c.artist)));
+    const artistOk = sameArtist(source.artist, c.artist);
     const durationOk =
       source.durationMs !== undefined &&
       c.durationMs !== undefined &&
@@ -110,6 +124,28 @@ export function pickBest(source: Track, candidates: Track[]): Track | undefined 
     if (score > bestScore) {
       best = c;
       bestScore = score;
+    }
+  }
+  return best;
+}
+
+// Returns the same edition of the album if there is one. If not, returns another edition,
+// such as the Deluxe edition. The album name without the edition words and the artist must match.
+export function pickAlbum(source: Album, candidates: Album[]): { album: Album; sameEdition: boolean } | undefined {
+  const core = normalize(source.title);
+  const full = basic(source.title);
+  let best: { album: Album; sameEdition: boolean } | undefined;
+  let bestGap = Infinity;
+
+  for (const c of candidates) {
+    if (normalize(c.title) !== core || !sameArtist(source.artist, c.artist)) continue;
+    const sameEdition = basic(c.title) === full;
+    // Services can count the songs of one album differently, so the count only decides between candidates.
+    const gap =
+      source.trackCount !== undefined && c.trackCount !== undefined ? Math.abs(source.trackCount - c.trackCount) : Infinity;
+    if (!best || (sameEdition && !best.sameEdition) || (sameEdition === best.sameEdition && gap < bestGap)) {
+      best = { album: c, sameEdition };
+      bestGap = gap;
     }
   }
   return best;

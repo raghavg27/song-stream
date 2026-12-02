@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanYoutube, parseDuration, parseLink, pickBest, type Track } from "./match.ts";
+import { cleanYoutube, parseDuration, parseLink, pickAlbum, pickBest, type Album, type Track } from "./match.ts";
 
 test("parseLink reads Spotify track links", () => {
   assert.deepEqual(parseLink("https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT?si=abc"), {
@@ -121,4 +121,40 @@ test("pickBest works with non-Latin titles", () => {
 test("pickBest returns nothing when the title or both artist and length differ", () => {
   assert.equal(pickBest(source, [{ title: "Together Forever", artist: "Rick Astley", durationMs: 213000, url: "x" }]), undefined);
   assert.equal(pickBest(source, [{ title: "Never Gonna Give You Up", artist: "Someone Else", durationMs: 150000, url: "x" }]), undefined);
+});
+
+const album: Album = { title: "Abbey Road (Remastered)", artist: "The Beatles", trackCount: 17, url: "src" };
+
+test("pickAlbum prefers the same edition", () => {
+  const best = pickAlbum(album, [
+    { title: "Abbey Road (Super Deluxe Edition) [2019 Remix & Remaster]", artist: "The Beatles", trackCount: 40, url: "deluxe" },
+    { title: "Abbey Road (Remastered)", artist: "The Beatles", trackCount: 19, url: "same" },
+  ]);
+  assert.deepEqual(best, { album: { title: "Abbey Road (Remastered)", artist: "The Beatles", trackCount: 19, url: "same" }, sameEdition: true });
+});
+
+test("pickAlbum accepts another edition when the same one is missing", () => {
+  const best = pickAlbum(album, [
+    { title: "Abbey Road (Super Deluxe Edition)", artist: "The Beatles", trackCount: 40, url: "deluxe" },
+    { title: "Abbey Road - 2019 Mix", artist: "The Beatles", trackCount: 17, url: "mix" },
+  ]);
+  assert.equal(best?.album.url, "mix");
+  assert.equal(best?.sameEdition, false);
+});
+
+test("pickAlbum rejects tributes and other artists", () => {
+  assert.equal(
+    pickAlbum(album, [
+      { title: "Abbey Road - A Tribute to the Beatles", artist: "Various Artists", trackCount: 20, url: "tribute" },
+      { title: "Abbey Road", artist: "Various Artists", trackCount: 17, url: "various" },
+      { title: "Let It Be", artist: "The Beatles", trackCount: 12, url: "other" },
+    ]),
+    undefined,
+  );
+});
+
+test("pickAlbum works when the song count is not known", () => {
+  const best = pickAlbum(album, [{ title: "Abbey Road (Remastered)", artist: "The Beatles", url: "yt" }]);
+  assert.equal(best?.album.url, "yt");
+  assert.equal(best?.sameEdition, true);
 });
