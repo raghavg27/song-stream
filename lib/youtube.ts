@@ -1,12 +1,14 @@
-import { cleanYoutube, firstArtist, parseDuration, pickBest, type Track } from "./match";
+import { albumSearch, cleanYoutube, firstArtist, parseDuration, pickAlbum, pickBest, type Album, type Track } from "./match";
 
 // YouTube Music has no public API. These are the calls its own web app makes.
 const CONTEXT = { client: { clientName: "WEB_REMIX", clientVersion: "1.20241127.01.00", hl: "en" } };
 const SONGS_ONLY = "EgWKAQIIAWoKEAkQBRAKEAMQBA%3D%3D";
+const ALBUMS_ONLY = "EgWKAQIYAWoKEAkQAxAEEAkQBQ%3D%3D";
 
 type Run = { text: string; navigationEndpoint?: { watchEndpoint?: { videoId?: string } } };
 type ListItem = {
   playlistItemData?: { videoId?: string };
+  navigationEndpoint?: { browseEndpoint?: { browseId?: string } };
   flexColumns: { musicResponsiveListItemFlexColumnRenderer: { text: { runs?: Run[] } } }[];
 };
 
@@ -20,15 +22,21 @@ async function call(endpoint: string, body: object) {
   return res.json();
 }
 
-function findItems(node: unknown, out: ListItem[] = []): ListItem[] {
-  if (Array.isArray(node)) node.forEach((n) => findItems(n, out));
+type AlbumHeader = { title: { runs?: Run[] }; straplineTextOne?: { runs?: Run[] }; secondSubtitle?: { runs?: Run[] } };
+
+function findItems<T = ListItem>(node: unknown, name = "musicResponsiveListItemRenderer", out: T[] = []): T[] {
+  if (Array.isArray(node)) node.forEach((n) => findItems(n, name, out));
   else if (node && typeof node === "object") {
     for (const [key, value] of Object.entries(node)) {
-      if (key === "musicResponsiveListItemRenderer") out.push(value as ListItem);
-      else findItems(value, out);
+      if (key === name) out.push(value as T);
+      else findItems(value, name, out);
     }
   }
   return out;
+}
+
+function text(runs: Run[] = []): string {
+  return runs.map((r) => r.text).join("");
 }
 
 function toTrack(item: ListItem): Track | undefined {
@@ -66,4 +74,32 @@ export async function findOnYoutube(source: Track, isrc?: string): Promise<Track
     if (match) return match;
   }
   return pickBest(source, await search(`${source.title} ${firstArtist(source.artist)}`));
+}
+
+// An OLAK5uy_ playlist is the play list of an album. Its page holds the MPREb_ ID of the album page.
+export async function getYoutubeAlbum(id: string): Promise<Album> {
+  const browseId = id.startsWith("OLAK5uy_")
+    ? JSON.stringify(await call("browse", { browseId: `VL${id}` })).match(/"(MPREb_[^"]+)"/)?.[1]
+    : id;
+  const [header] = browseId ? findItems<AlbumHeader>(await call("browse", { browseId }), "musicResponsiveHeaderRenderer") : [];
+  if (!header) throw new Error("This album was not found on YouTube Music.");
+  const count = parseInt(text(header.secondSubtitle?.runs));
+  return {
+    title: text(header.title.runs),
+    artist: text(header.straplineTextOne?.runs),
+    trackCount: Number.isNaN(count) ? undefined : count,
+    url: `https://music.youtube.com/browse/${browseId}`,
+  };
+}
+
+// Each search result reads "Album • Artist • Year". The results do not give the number of songs.
+export async function findYoutubeAlbum(source: Album) {
+  const data = await call("search", { query: albumSearch(source), params: ALBUMS_ONLY });
+  const albums = findItems(data).flatMap((item): Album[] => {
+    const [title, info] = item.flexColumns.map((c) => text(c.musicResponsiveListItemFlexColumnRenderer.text.runs));
+    const browseId = item.navigationEndpoint?.browseEndpoint?.browseId;
+    const artist = info?.split(" • ")[1];
+    return browseId && title && artist ? [{ title, artist, url: `https://music.youtube.com/browse/${browseId}` }] : [];
+  });
+  return pickAlbum(source, albums);
 }
