@@ -109,7 +109,7 @@ export default function Home() {
       : "border-light-outline-variant dark:border-dark-outline-variant";
 
   return (
-    <div className="min-h-screen w-full flex flex-col">
+    <div className="min-h-dvh w-full flex flex-col">
       <header className={`${bar} border-b`}>
         <div className={`${container} py-3.5 lg:py-4 flex items-center justify-between gap-gutter-md`}>
           <div className="flex items-center gap-gutter-sm">
