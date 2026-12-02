@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { sharedInput } from "@/lib/share";
 
 type Service = "spotify" | "apple" | "youtube";
 type Result = {
@@ -66,6 +67,16 @@ export default function Home() {
   const card = useRef<HTMLElement>(null);
   // Number of the newest search. An answer from an older search is ignored.
   const latest = useRef(0);
+
+  // The Share menu of a music app opens this page with the shared item in the address.
+  useEffect(() => {
+    const shared = sharedInput(new URLSearchParams(location.search));
+    if (!shared) return;
+    // Remove the shared item, so that a reload does not search again.
+    history.replaceState(null, "", location.pathname);
+    setLink(shared);
+    convert(shared);
+  }, []);
 
   // On a small phone the result buttons can be below the screen.
   useEffect(() => {
