@@ -62,15 +62,19 @@ export default function Home() {
   const [problem, setProblem] = useState<Problem | null>(null);
   const [loading, setLoading] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  // Number of the newest search. An answer from an older search is ignored.
+  const latest = useRef(0);
 
   async function convert(value: string) {
     if (!value.trim()) return;
+    const search = ++latest.current;
     setLoading(true);
     setProblem(null);
     setResult(null);
     try {
       const res = await fetch(`/api/convert?url=${encodeURIComponent(value)}`);
       const data = await res.json();
+      if (search !== latest.current) return;
       if (res.ok) setResult(data);
       else
         setProblem({
@@ -78,16 +82,19 @@ export default function Home() {
           message: data.error,
         });
     } catch {
+      if (search !== latest.current) return;
       setProblem({
         title: "No connection",
         message: "Could not connect. Check your internet connection and try again.",
       });
     } finally {
-      setLoading(false);
+      if (search === latest.current) setLoading(false);
     }
   }
 
   function clear() {
+    latest.current++;
+    setLoading(false);
     setLink("");
     setResult(null);
     setProblem(null);
