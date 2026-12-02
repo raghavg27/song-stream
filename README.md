@@ -1,4 +1,4 @@
-# Song Stream
+# Song Hop
 
 Paste a song link from Spotify, Apple Music or YouTube Music. The app finds the same song on the other two services and shows a link to each.
 

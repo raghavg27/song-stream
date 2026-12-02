@@ -1,5 +1,5 @@
 {
-  "name": "song-stream",
+  "name": "song-hop",
   "private": true,
   "scripts": {
     "dev": "next dev",

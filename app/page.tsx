@@ -116,7 +116,7 @@ export default function Home() {
               <span className="icon text-[20px] lg:text-[22px]" aria-hidden="true">graphic_eq</span>
             </div>
             <div className="flex flex-col">
-              <span className="font-display text-title-lg leading-none">Song Stream</span>
+              <span className="font-display text-title-lg leading-none">Song Hop</span>
               <span className={`font-mono text-mono-sm ${muted}`}>
                 <span className="lg:hidden">NO LOGIN · INSTANT</span>
                 <span className="hidden lg:inline">CROSS-PLATFORM LINK RESOLVER</span>

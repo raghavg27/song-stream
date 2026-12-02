@@ -14,7 +14,7 @@ const ICONS =
 const THEME_SCRIPT = `try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`;
 
 export const metadata: Metadata = {
-  title: "Song Stream",
+  title: "Song Hop",
   description: "Paste a song link from Spotify, Apple Music or YouTube Music and get the same song on the other services.",
 };
 
