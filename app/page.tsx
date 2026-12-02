@@ -4,10 +4,11 @@ import { useRef, useState } from "react";
 
 type Service = "spotify" | "apple" | "youtube";
 type Result = {
+  kind: "song" | "album";
   title: string;
   artist: string;
   from: Service;
-  links: Record<Service, { url: string; exact: boolean }>;
+  links: Record<Service, { url: string; exact: boolean; otherEdition?: boolean }>;
 };
 type Problem = { title: string; message: string };
 
@@ -147,7 +148,7 @@ export default function Home() {
         className={`${container} py-gutter-lg lg:py-gutter-xl flex-1 flex flex-col gap-gutter-lg lg:grid lg:grid-cols-12 lg:gap-x-gutter-xl lg:content-center`}
       >
         <section
-          aria-label="Paste a song link"
+          aria-label="Paste a song or album link"
           className="flex flex-col gap-gutter-md lg:gap-gutter-lg lg:col-span-6 lg:col-start-1 lg:row-start-1 lg:self-end"
         >
           <div className="flex flex-col gap-gutter-xs lg:gap-gutter-sm">
@@ -158,7 +159,7 @@ export default function Home() {
               One song link. Every player.
             </h1>
             <p className={`font-body text-body-md text-pretty ${muted}`}>
-              Paste from Spotify, Apple Music, or YouTube Music to open on the other two.
+              Paste a song or album from Spotify, Apple Music, or YouTube Music to open it on the other two.
             </p>
           </div>
 
@@ -171,7 +172,7 @@ export default function Home() {
             className={`p-1.5 rounded-xl shadow-md flex items-center gap-gutter-xs bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border ${formBorder}`}
           >
             <label className="flex-1 min-w-0">
-              <span className="sr-only">Song link</span>
+              <span className="sr-only">Song or album link</span>
               <span className="relative flex items-center w-full">
                 <span
                   className={`icon text-[18px] absolute left-3 pointer-events-none ${problem ? "text-light-error dark:text-dark-error" : muted}`}
@@ -188,7 +189,7 @@ export default function Home() {
                   autoFocus
                   aria-invalid={problem ? true : undefined}
                   aria-describedby={problem ? "problem" : undefined}
-                  placeholder="Paste song link..."
+                  placeholder="Paste song or album link..."
                   value={link}
                   onChange={(e) => setLink(e.target.value)}
                   onPaste={(e) => {
@@ -235,7 +236,7 @@ export default function Home() {
               className={`hidden lg:flex flex-col items-center justify-center gap-gutter-sm min-h-[280px] rounded-xl border-2 border-dashed border-light-outline-variant dark:border-dark-outline-variant ${muted}`}
             >
               <span className="icon text-[32px]" aria-hidden="true">album</span>
-              <span className="font-body text-body-sm">Paste a link. The song shows here.</span>
+              <span className="font-body text-body-sm">Paste a link. The result shows here.</span>
             </div>
           )}
 
@@ -282,7 +283,7 @@ export default function Home() {
                 </div>
                 <div className="flex flex-col gap-gutter-xs min-w-0 flex-1">
                   <span className={`font-mono text-mono-sm uppercase tracking-wider ${muted}`}>
-                    {NAMES[result.from]} link
+                    {NAMES[result.from]} {result.kind === "album" ? "album" : "link"}
                   </span>
                   <h2 className="font-headline text-headline-md text-balance">{result.title}</h2>
                   <p className={`font-body text-title-md ${muted}`}>{result.artist}</p>
@@ -293,7 +294,7 @@ export default function Home() {
                 {(Object.keys(NAMES) as Service[])
                   .filter((service) => service !== result.from)
                   .map((service) => {
-                    const { url, exact } = result.links[service];
+                    const { url, exact, otherEdition } = result.links[service];
                     const brand = BRAND[service];
                     return exact ? (
                       <a
@@ -305,7 +306,7 @@ export default function Home() {
                           <span className="icon text-[22px] shrink-0" aria-hidden="true">play_arrow</span>
                           <span className="flex flex-col items-start">
                             <span className="text-label-lg">Open in {NAMES[service]}</span>
-                            <span className="text-label-sm">Exact match</span>
+                            <span className="text-label-sm">{otherEdition ? "Other edition" : "Exact match"}</span>
                           </span>
                         </span>
                         <span className="icon text-[20px] shrink-0" aria-hidden="true">north_east</span>
