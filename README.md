@@ -25,6 +25,39 @@ The app accepts these YouTube Music album links: `music.youtube.com/browse/MPREb
 
 Note: Apple Music gives ISRC codes only to apps that have a paid Apple Developer account. This app uses the free Apple search. YouTube Music has no public API. The app uses the same requests as the YouTube Music website. If YouTube changes these requests, the YouTube Music links can stop. The other links continue to operate.
 
+## Install Song Hop and share to it
+
+You can install Song Hop on the home screen of your phone. Then you can send a song or an album from Spotify, Apple Music or YouTube Music to Song Hop with the Share button. Song Hop opens and finds the song immediately.
+
+Note: Spotify can share short links (`spotify.link/...`). Song Hop does not accept these links yet.
+
+### Android
+
+1. Open Song Hop in Chrome.
+2. Open the Chrome menu. Tap **Install app** (or **Add to Home screen**).
+3. In a music app, tap **Share** on a song or an album. Tap **Song Hop**.
+
+Song Hop shows in the Share menu only after you install it.
+
+### iPhone
+
+iPhone does not let installed websites show in the Share menu. An Apple Shortcut does this work.
+
+Install the app:
+
+1. Open Song Hop in Safari.
+2. Tap **Share**. Tap **Add to Home Screen**.
+
+Make the Shortcut one time:
+
+1. Open the **Shortcuts** app. Tap **+** to make a new Shortcut. Name it "Song Hop".
+2. Tap the **i** button. Turn on **Show in Share Sheet**. Set the types to **URLs** and **Text** only.
+3. Add the action **URL Encode**. Set its input to **Shortcut Input**.
+4. Add the action **Open URLs**. Type `https://YOUR-SONG-HOP-ADDRESS/?text=` and then select the result of **URL Encode** (the **URL Encoded Text** variable). Use the address of your Song Hop site.
+5. Tap **Done**.
+
+In a music app, tap **Share** on a song or an album. Tap **Song Hop**. The Shortcut opens Song Hop in Safari, not in the installed app, because Shortcuts cannot open installed websites.
+
 ## Get the Spotify keys
 
 The app needs a free Spotify Client ID and Client Secret. Spotify lets only Premium accounts make new apps.
