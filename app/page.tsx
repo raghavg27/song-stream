@@ -135,7 +135,7 @@ export default function Home() {
               type="button"
               onClick={toggleTheme}
               aria-label="Switch between light and dark mode"
-              className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant transition-colors duration-100 ease-out hover:bg-light-surface-container dark:hover:bg-dark-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
+              className="inline-flex items-center justify-center w-11 h-11 lg:w-10 lg:h-10 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant transition-colors duration-100 ease-out hover:bg-light-surface-container dark:hover:bg-dark-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
             >
               <span className="icon text-[20px] dark:hidden" aria-hidden="true">dark_mode</span>
               <span className="icon text-[20px] hidden dark:inline-block" aria-hidden="true">light_mode</span>
@@ -205,7 +205,7 @@ export default function Home() {
                     type="button"
                     onClick={clear}
                     aria-label="Clear link"
-                    className={`absolute right-1.5 w-6 h-6 rounded-full flex items-center justify-center hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-100 ${muted}`}
+                    className={`absolute right-1.5 w-6 h-6 after:absolute after:-inset-2.5 rounded-full flex items-center justify-center hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-100 ${muted}`}
                   >
                     <span className="icon text-[16px]" aria-hidden="true">close</span>
                   </button>
@@ -216,7 +216,7 @@ export default function Home() {
             <button
               type="submit"
               disabled={loading}
-              className="shrink-0 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2.5 rounded-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg transition-transform duration-100 ease-out active:scale-[0.97] hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary disabled:cursor-wait"
+              className="shrink-0 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-3 lg:py-2.5 rounded-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg transition-transform duration-100 ease-out active:scale-[0.97] hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary disabled:cursor-wait"
             >
               {loading && (
                 <span className="icon text-[18px] animate-spin-smooth" aria-hidden="true">progress_activity</span>
