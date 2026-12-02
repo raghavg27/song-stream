@@ -8,7 +8,9 @@ export type Track = {
   url: string;
 };
 
-export type Link = { service: Service; id: string; country?: string };
+export type Kind = "song" | "album";
+
+export type Link = { service: Service; kind: Kind; id: string; country?: string };
 
 // Versions of one recording can differ by a few seconds between services.
 const DURATION_TOLERANCE_MS = 5000;
@@ -23,22 +25,28 @@ export function parseLink(input: string): Link | null {
   const host = url.hostname.replace(/^(www|m)\./, "");
 
   if (host === "open.spotify.com") {
-    const id = url.pathname.match(/\/track\/([A-Za-z0-9]+)/)?.[1];
-    return id ? { service: "spotify", id } : null;
+    const match = url.pathname.match(/\/(track|album)\/([A-Za-z0-9]+)/);
+    return match ? { service: "spotify", kind: match[1] === "track" ? "song" : "album", id: match[2] } : null;
   }
   if (host === "music.apple.com" || host === "geo.music.apple.com") {
-    const id = url.searchParams.get("i") ?? url.pathname.match(/\/song\/(?:[^/]+\/)?(\d+)/)?.[1];
+    const song = url.searchParams.get("i") ?? url.pathname.match(/\/song\/(?:[^/]+\/)?(\d+)/)?.[1];
+    const album = url.pathname.match(/\/album\/(?:[^/]+\/)?(\d+)/)?.[1];
+    const id = song ?? album;
     const country = url.pathname.split("/")[1];
     if (!id) return null;
-    return /^[a-z]{2}$/.test(country) ? { service: "apple", id, country } : { service: "apple", id };
+    const link: Link = { service: "apple", kind: song ? "song" : "album", id };
+    return /^[a-z]{2}$/.test(country) ? { ...link, country } : link;
   }
   if (host === "music.youtube.com" || host === "youtube.com") {
     const id = url.searchParams.get("v");
-    return id ? { service: "youtube", id } : null;
+    if (id) return { service: "youtube", kind: "song", id };
+    // Only playlists that start with OLAK5uy_ and pages that start with MPREb_ are albums.
+    const album = url.searchParams.get("list") ?? url.pathname.match(/^\/browse\/(.+)/)?.[1];
+    return album && /^(OLAK5uy_|MPREb_)/.test(album) ? { service: "youtube", kind: "album", id: album } : null;
   }
   if (host === "youtu.be") {
     const id = url.pathname.slice(1);
-    return id ? { service: "youtube", id } : null;
+    return id ? { service: "youtube", kind: "song", id } : null;
   }
   return null;
 }

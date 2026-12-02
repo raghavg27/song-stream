@@ -5,10 +5,12 @@ import { cleanYoutube, parseDuration, parseLink, pickBest, type Track } from "./
 test("parseLink reads Spotify track links", () => {
   assert.deepEqual(parseLink("https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT?si=abc"), {
     service: "spotify",
+    kind: "song",
     id: "4cOdK2wGLETKBW3PvgPWqT",
   });
   assert.deepEqual(parseLink("https://open.spotify.com/intl-de/track/4cOdK2wGLETKBW3PvgPWqT"), {
     service: "spotify",
+    kind: "song",
     id: "4cOdK2wGLETKBW3PvgPWqT",
   });
 });
@@ -16,27 +18,57 @@ test("parseLink reads Spotify track links", () => {
 test("parseLink reads Apple Music album and song links", () => {
   assert.deepEqual(parseLink("https://music.apple.com/in/album/never-gonna-give-you-up/1773292758?i=1773293184"), {
     service: "apple",
+    kind: "song",
     id: "1773293184",
     country: "in",
   });
   assert.deepEqual(parseLink("https://music.apple.com/us/song/never-gonna-give-you-up/1773293184"), {
     service: "apple",
+    kind: "song",
     id: "1773293184",
     country: "us",
   });
 });
 
 test("parseLink reads YouTube Music and YouTube links", () => {
-  const expected = { service: "youtube", id: "dQw4w9WgXcQ" };
+  const expected = { service: "youtube", kind: "song", id: "dQw4w9WgXcQ" };
   assert.deepEqual(parseLink("https://music.youtube.com/watch?v=dQw4w9WgXcQ&si=xyz"), expected);
   assert.deepEqual(parseLink("https://www.youtube.com/watch?v=dQw4w9WgXcQ"), expected);
   assert.deepEqual(parseLink("https://youtu.be/dQw4w9WgXcQ?si=xyz"), expected);
 });
 
+test("parseLink reads album links", () => {
+  assert.deepEqual(parseLink("https://open.spotify.com/album/0ETFjACtuP2ADo6LFhL6HN?si=abc"), {
+    service: "spotify",
+    kind: "album",
+    id: "0ETFjACtuP2ADo6LFhL6HN",
+  });
+  assert.deepEqual(parseLink("https://open.spotify.com/intl-de/album/0ETFjACtuP2ADo6LFhL6HN"), {
+    service: "spotify",
+    kind: "album",
+    id: "0ETFjACtuP2ADo6LFhL6HN",
+  });
+  assert.deepEqual(parseLink("https://music.apple.com/us/album/abbey-road-remastered/1441164426"), {
+    service: "apple",
+    kind: "album",
+    id: "1441164426",
+    country: "us",
+  });
+  assert.deepEqual(parseLink("https://music.youtube.com/browse/MPREb_LQwx7Jq6u9H"), {
+    service: "youtube",
+    kind: "album",
+    id: "MPREb_LQwx7Jq6u9H",
+  });
+  const playlist = { service: "youtube", kind: "album", id: "OLAK5uy_l4Z8njnOK_Q-MOVqKoq9tU98JqO20Mvnw" };
+  assert.deepEqual(parseLink("https://music.youtube.com/playlist?list=OLAK5uy_l4Z8njnOK_Q-MOVqKoq9tU98JqO20Mvnw&si=x"), playlist);
+  assert.deepEqual(parseLink("https://www.youtube.com/playlist?list=OLAK5uy_l4Z8njnOK_Q-MOVqKoq9tU98JqO20Mvnw"), playlist);
+});
+
 test("parseLink rejects other links", () => {
   assert.equal(parseLink("not a link"), null);
-  assert.equal(parseLink("https://open.spotify.com/album/123"), null);
-  assert.equal(parseLink("https://music.apple.com/us/album/some-album/1773292758"), null);
+  assert.equal(parseLink("https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M"), null);
+  assert.equal(parseLink("https://music.youtube.com/playlist?list=PLx0sYbCqOb8TBPRdmBHs5Iftvv9TPboYG"), null);
+  assert.equal(parseLink("https://music.youtube.com/browse/UCc4K7bAqpdBP8jh1j9XZAww"), null);
   assert.equal(parseLink("https://example.com/watch?v=abc"), null);
 });
 
