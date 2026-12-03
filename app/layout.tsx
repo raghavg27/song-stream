@@ -8,7 +8,7 @@ const spaceMono = Space_Mono({ subsets: ["latin"], weight: ["400", "700"], varia
 
 // Only these icons are downloaded. Keep the names in alphabetical order.
 const ICONS =
-  "album,arrow_forward,close,dark_mode,error,graphic_eq,light_mode,link,link_off,north_east,play_arrow,progress_activity,search";
+  "album,arrow_forward,close,dark_mode,error,light_mode,link,link_off,north_east,play_arrow,progress_activity,search";
 
 // Runs before the page shows, so the page does not flash in the wrong theme.
 const THEME_SCRIPT = `try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`;

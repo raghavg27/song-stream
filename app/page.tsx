@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { sharedInput } from "@/lib/share";
 
 type Service = "spotify" | "apple" | "youtube";
 type Result = {
@@ -63,11 +64,29 @@ export default function Home() {
   const [problem, setProblem] = useState<Problem | null>(null);
   const [loading, setLoading] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const card = useRef<HTMLElement>(null);
   // Number of the newest search. An answer from an older search is ignored.
   const latest = useRef(0);
 
+  // The Share menu of a music app opens this page with the shared item in the address.
+  useEffect(() => {
+    const shared = sharedInput(new URLSearchParams(location.search));
+    if (!shared) return;
+    // Remove the shared item, so that a reload does not search again.
+    history.replaceState(null, "", location.pathname);
+    setLink(shared);
+    convert(shared);
+  }, []);
+
+  // On a small phone the result buttons can be below the screen.
+  useEffect(() => {
+    if (result) card.current?.scrollIntoView({ block: "nearest" });
+  }, [result]);
+
   async function convert(value: string) {
     if (!value.trim()) return;
+    // On a touch screen, close the keyboard so that it does not cover the result.
+    if (matchMedia("(pointer: coarse)").matches) input.current?.blur();
     const search = ++latest.current;
     setLoading(true);
     setProblem(null);
@@ -109,12 +128,25 @@ export default function Home() {
       : "border-light-outline-variant dark:border-dark-outline-variant";
 
   return (
-    <div className="min-h-screen w-full flex flex-col">
+    <div className="min-h-dvh w-full flex flex-col">
       <header className={`${bar} border-b`}>
         <div className={`${container} py-3.5 lg:py-4 flex items-center justify-between gap-gutter-md`}>
           <div className="flex items-center gap-gutter-sm">
             <div className="w-9 h-9 lg:w-10 lg:h-10 rounded-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center shrink-0">
-              <span className="icon text-[20px] lg:text-[22px]" aria-hidden="true">graphic_eq</span>
+              {/* The same mark as app/icon.svg. */}
+              <svg
+                viewBox="0 0 32 32"
+                className="w-6 h-6 lg:w-7 lg:h-7"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3.5 23Q8 -5 12.5 23Q16 5 19.5 23Q22 14 24.5 23" />
+                <circle cx="28.2" cy="21.6" r="2.4" fill="currentColor" stroke="none" />
+              </svg>
             </div>
             <div className="flex flex-col">
               <span className="font-display text-title-lg leading-none">Song Hop</span>
@@ -135,7 +167,7 @@ export default function Home() {
               type="button"
               onClick={toggleTheme}
               aria-label="Switch between light and dark mode"
-              className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant transition-colors duration-100 ease-out hover:bg-light-surface-container dark:hover:bg-dark-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
+              className="inline-flex items-center justify-center w-11 h-11 lg:w-10 lg:h-10 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant transition-colors duration-100 ease-out hover:bg-light-surface-container dark:hover:bg-dark-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
             >
               <span className="icon text-[20px] dark:hidden" aria-hidden="true">dark_mode</span>
               <span className="icon text-[20px] hidden dark:inline-block" aria-hidden="true">light_mode</span>
@@ -198,14 +230,14 @@ export default function Home() {
                     setLink(pasted);
                     convert(pasted);
                   }}
-                  className={`w-full pl-9 pr-8 py-2.5 rounded-lg bg-transparent border-0 placeholder:text-light-outline dark:placeholder:text-dark-outline font-mono text-mono-sm focus:ring-2 focus:outline-none ${problem ? "focus:ring-light-error dark:focus:ring-dark-error" : "focus:ring-light-primary dark:focus:ring-dark-primary"}`}
+                  className={`w-full pl-9 pr-8 py-2.5 rounded-lg bg-transparent border-0 placeholder:text-light-outline dark:placeholder:text-dark-outline font-mono text-base lg:text-mono-sm focus:ring-2 focus:outline-none ${problem ? "focus:ring-light-error dark:focus:ring-dark-error" : "focus:ring-light-primary dark:focus:ring-dark-primary"}`}
                 />
                 {link && (
                   <button
                     type="button"
                     onClick={clear}
                     aria-label="Clear link"
-                    className={`absolute right-1.5 w-6 h-6 rounded-full flex items-center justify-center hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-100 ${muted}`}
+                    className={`absolute right-1.5 w-6 h-6 after:absolute after:-inset-2.5 rounded-full flex items-center justify-center hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-100 ${muted}`}
                   >
                     <span className="icon text-[16px]" aria-hidden="true">close</span>
                   </button>
@@ -216,7 +248,7 @@ export default function Home() {
             <button
               type="submit"
               disabled={loading}
-              className="shrink-0 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2.5 rounded-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg transition-transform duration-100 ease-out active:scale-[0.97] hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary disabled:cursor-wait"
+              className="shrink-0 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-3 lg:py-2.5 rounded-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg transition-transform duration-100 ease-out active:scale-[0.97] hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary disabled:cursor-wait"
             >
               {loading && (
                 <span className="icon text-[18px] animate-spin-smooth" aria-hidden="true">progress_activity</span>
@@ -275,6 +307,7 @@ export default function Home() {
 
           {result && (
             <article
+              ref={card}
               className={`w-full p-gutter-md lg:p-gutter-lg rounded-xl shadow-md flex flex-col gap-gutter-md lg:gap-gutter-lg ${panel}`}
             >
               <header className="flex items-center gap-gutter-md pb-gutter-md border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60">
